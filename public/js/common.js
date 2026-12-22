@@ -498,13 +498,19 @@
     status(msg) {
       const bar = $('#statusBar');
       if (!bar) return;
-      bar.innerHTML = '';
-      bar.appendChild(el('span', '', msg || ''));
-      const badge = el('span', 'badge');
-      if (this.mode === 'ai') badge.textContent = '单人挑战';
-      else if (this.mode === 'hotseat') badge.textContent = '当前：玩家 ' + (this.game.currentSeat(this.state) + 1);
-      else badge.textContent = '房间 ' + this.roomCode + ' · 玩家 ' + (this.mySeat + 1);
-      bar.appendChild(badge);
+      if (!bar._txt || !bar.contains(bar._txt)) {
+        bar.textContent = '';
+        bar._txt = el('span');
+        bar._badge = el('span', 'badge');
+        bar.appendChild(bar._txt);
+        bar.appendChild(bar._badge);
+      }
+      const text = msg || '';
+      if (bar._txt.textContent !== text) bar._txt.textContent = text;
+      const badge = this.mode === 'ai' ? '单人挑战'
+        : this.mode === 'hotseat' ? '当前：玩家 ' + (this.game.currentSeat(this.state) + 1)
+        : '房间 ' + this.roomCode + ' · 玩家 ' + (this.mySeat + 1);
+      if (bar._badge.textContent !== badge) bar._badge.textContent = badge;
     }
 
     log(msg) {
@@ -512,7 +518,7 @@
       const list = $('#logList');
       if (!list) return;
       (Array.isArray(msg) ? msg : [msg]).forEach((m) => list.insertBefore(el('div', '', m), list.firstChild));
-      while (list.children.length > 120) list.removeChild(list.lastChild);
+      while (list.children.length > 60) list.removeChild(list.lastChild);
     }
 
     refreshBadges() {
