@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#07080b">
+  <meta name="description" content="五款可本地联机的轻量小游戏：军棋、象棋、斗地主、UNO、三国杀。">
+  <title>夜航局 — 本地游戏合集</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="orb orb-c"></span>
+    <span class="grain"></span>
+  </div>
+
+  <div id="app">
+    <header class="topbar">
+      <div class="wordmark" aria-label="夜航局">
+        <span class="wordmark-mark">夜</span>
+        <span class="wordmark-text">
+          <strong>夜航局</strong>
+          <small>NIGHT ARCADE / VOL.01</small>
+        </span>
+      </div>
+      <nav class="top-actions" aria-label="全局操作">
+        <button class="guard-switch" id="guardSwitch" aria-pressed="true" title="开启或关闭防沉迷">
+          <span class="switch-dot"></span><span class="switch-label">防沉迷</span>
+        </button>
+        <button class="guard-chip" id="guardChip" title="查看防沉迷规则">03:00</button>
+        <span class="live-pill" id="modeTag">大厅</span>
+        <div class="sound-wrap">
+          <button class="icon-btn" id="soundBtn" aria-label="开启或关闭音效" aria-pressed="true">
+            <span class="sound-bars"><i></i><i></i><i></i><i></i></span>
+            <span class="sound-label">音效</span>
+          </button>
+          <input class="volume-range" id="volumeRange" type="range" min="0" max="100" value="70" aria-label="音效音量">
+        </div>
+        <button class="text-btn" id="helpBtn">玩法 / 快捷键</button>
+      </nav>
+      <div class="guard-track" aria-hidden="true"><i id="guardFill"></i></div>
+    </header>
+
+    <main id="lobby">
+      <section class="hero">
+        <div class="hero-kicker"><span class="line"></span> LOCAL MULTIPLAYER SUITE · 01—05</div>
+        <h1 class="hero-title">
+          <span class="hero-line">把一局游戏，</span>
+          <span class="hero-line hero-line-alt">装进同一个夜晚。</span>
+        </h1>
+        <div class="hero-meta">
+          <p>五款随心开局的小游戏。单人挑战、同屏轮流、局域网联机，皆可。</p>
+          <div class="hero-stats">
+            <span><b>05</b> GAMES</span>
+            <span><b>03</b> MODES</span>
+            <span><b>00</b> DOWNLOAD</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="shelf" aria-label="选择游戏">
+        <div class="shelf-head">
+          <h2>精选牌桌 <em>/ SELECT A TABLE</em></h2>
+          <span class="shelf-index">01 — 05</span>
+        </div>
+        <div class="game-grid" id="gameGrid" role="radiogroup" aria-label="游戏列表"></div>
+      </section>
+
+      <section class="control-deck">
+        <div class="deck-head">
+          <span class="deck-kicker">START A SESSION</span>
+          <h2>设置这一局</h2>
+        </div>
+        <div class="deck-body">
+          <div class="mode-block">
+            <div class="block-label"><span>01</span> 选择对战方式</div>
+            <div class="mode-options" id="modeOptions" role="radiogroup" aria-label="对战方式">
+              <button class="mode-option active" data-mode="ai" role="radio" aria-checked="true">
+                <span class="mode-num">A</span>
+                <strong>单人挑战</strong>
+                <small>与电脑对战</small>
+              </button>
+              <button class="mode-option" data-mode="hotseat" role="radio" aria-checked="false">
+                <span class="mode-num">B</span>
+                <strong>同屏轮流</strong>
+                <small>一台设备交接</small>
+              </button>
+              <button class="mode-option" data-mode="net" role="radio" aria-checked="false">
+                <span class="mode-num">C</span>
+                <strong>联机对战</strong>
+                <small>局域网 / 多标签页</small>
+              </button>
+            </div>
+            <p class="key-hint">键盘 <kbd>1</kbd>–<kbd>5</kbd> 选游戏 · <kbd>Enter</kbd> 开始 · <kbd>Esc</kbd> 返回</p>
+          </div>
+
+          <div class="room-block" id="netBlock" hidden>
+            <div class="block-label"><span>02</span> 房间设置</div>
+            <div class="room-actions">
+              <button class="btn primary" id="createRoomBtn">创建房间</button>
+              <div class="join-row">
+                <input id="roomCodeInput" maxlength="6" placeholder="房间码" autocomplete="off" spellcheck="false" aria-label="输入房间码">
+                <button class="btn" id="joinRoomBtn">加入</button>
+              </div>
+            </div>
+            <p class="net-hint" id="netHint">房主创建后，把房间码与局域网地址发给好友；同一浏览器两个标签页也可用房间码加入。</p>
+          </div>
+        </div>
+        <div class="deck-footer">
+          <button class="start-btn" id="startBtn">
+            <span>开始游戏</span>
+            <span class="start-arrow">→</span>
+          </button>
+          <div class="selection-info" id="selectionInfo">已选 · 军棋翻棋 / 单人挑战</div>
+        </div>
+      </section>
+
+      <footer class="site-foot">
+        <span>ZERO DEPENDENCIES</span><span>·</span><span>LAN SYNC</span><span>·</span><span>BUILT FOR FLOW</span>
+      </footer>
+    </main>
+
+    <section id="gameView" hidden>
+      <div class="game-toolbar">
+        <button class="back-btn" id="backBtn" aria-label="返回大厅">
+          <span>←</span> 返回大厅
+        </button>
+        <div class="toolbar-title">
+          <strong id="gameTitle">游戏</strong>
+          <span class="badge" id="modeBadge"></span>
+          <button class="room-badge" id="roomBadge" hidden title="点击复制房间码"></button>
+        </div>
+        <button class="text-btn" id="restartBtn">重新开始 ↻</button>
+      </div>
+      <div class="game-layout">
+        <div class="arena">
+          <div id="statusBar" class="status-bar" aria-live="polite">准备开始</div>
+          <div id="gameRoot" class="game-root"></div>
+        </div>
+        <aside class="side-panel">
+          <div class="side-head">
+            <span class="side-dot"></span>
+            <h4>对局记录</h4>
+          </div>
+          <div id="logList" class="log-list" aria-live="polite"></div>
+          <div class="side-foot">MOVE LOG / LIVE</div>
+        </aside>
+      </div>
+    </section>
+
+    <div id="overlay" class="overlay" hidden>
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+        <div class="dialog-kicker">NIGHT ARCADE</div>
+        <h3 id="dialogTitle">提示</h3>
+        <div id="dialogBody"></div>
+        <div class="dialog-actions" id="dialogActions"></div>
+      </div>
+    </div>
+
+    <div id="guardOverlay" class="guard-overlay" hidden>
+      <div class="guard-card" role="dialog" aria-modal="true" aria-labelledby="guardTitle">
+        <div class="guard-kicker">REST REQUIRED / 防沉迷</div>
+        <div class="guard-ring" id="guardRing"><span id="guardCount">01:00</span></div>
+        <h3 id="guardTitle">休息一下</h3>
+        <p>已经连续游戏 3 分钟。请离开屏幕，活动一下眼睛和身体。</p>
+        <div class="guard-note">倒计时结束后自动继续 · 此期间无法操作，也无法跳过</div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/games/junqi.js"></script>
+  <script src="js/games/xiangqi.js"></script>
+  <script src="js/games/poker.js"></script>
+  <script src="js/games/uno.js"></script>
+  <script src="js/games/sanguosha.js"></script>
+</body>
+</html>
