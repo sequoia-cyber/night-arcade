@@ -214,15 +214,21 @@
       const targets = legalTargets(selected);
       cells.forEach((c, i) => {
         const p = state.board[i];
-        c.className = 'junqi-cell';
-        c.textContent = '';
-        if (!p) { c.classList.add('empty'); return; }
-        if (!p.revealed) { c.classList.add('hidden-piece'); c.textContent = '?'; return; }
-        c.classList.add(p.owner === 0 ? 'red' : 'blue');
-        c.textContent = label(p);
-        if (selected === i) c.classList.add('selected');
-        if (targets.includes(i)) c.classList.add('target');
-        if (newly.includes(i)) {
+        const isNew = newly.indexOf(i) >= 0;
+        let cls = 'junqi-cell', text = '';
+        if (!p) cls += ' empty';
+        else if (!p.revealed) { cls += ' hidden-piece'; text = '?'; }
+        else {
+          cls += p.owner === 0 ? ' red' : ' blue';
+          text = label(p);
+          if (selected === i) cls += ' selected';
+          if (targets.indexOf(i) >= 0) cls += ' target';
+        }
+        if (c._vk === cls + '|' + text) return; // unchanged: skip DOM writes
+        c._vk = cls + '|' + text;
+        c.className = cls;
+        if (c.textContent !== text) c.textContent = text;
+        if (isNew) {
           c.classList.add('just-revealed');
           setTimeout(() => c.classList.remove('just-revealed'), 520);
         }
