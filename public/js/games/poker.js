@@ -500,6 +500,7 @@
     let state = ctx.state;
     const selected = new Set();
     let lastRenderedKey = '';
+    let lastHandKey = '';
     let fxKey = '';
 
     function playKey() {
@@ -624,22 +625,26 @@
         } else last.appendChild(U.el('span', 'small-note', '新的一轮，可自由出牌'));
       }
 
-      handEl.innerHTML = '';
       const hand = state.hands[my] || [];
-      hand.forEach((c, ci) => {
-        const card = U.el('div', 'playing-card ' + (isRed(c) ? 'red' : 'black'));
-        const mid = (hand.length - 1) / 2;
-        card.style.setProperty('--r', ((ci - mid) * 1.4).toFixed(2) + 'deg');
-        card.appendChild(U.el('span', '', rankText(c.rank)));
-        card.appendChild(U.el('span', 'suit', c.suit));
-        if (selected.has(c.id)) card.classList.add('selected');
-        card.onclick = () => {
-          if (!ctx.canAct() || state.phase !== 'play') return;
-          if (selected.has(c.id)) selected.delete(c.id); else selected.add(c.id);
-          update(state);
-        };
-        handEl.appendChild(card);
-      });
+      const handKey = hand.map((c) => c.id).join(',') + '|' + Array.from(selected).sort().join(',');
+      if (handKey !== lastHandKey) {
+        lastHandKey = handKey;
+        handEl.innerHTML = '';
+        hand.forEach((c, ci) => {
+          const card = U.el('div', 'playing-card ' + (isRed(c) ? 'red' : 'black'));
+          const mid = (hand.length - 1) / 2;
+          card.style.setProperty('--r', ((ci - mid) * 1.4).toFixed(2) + 'deg');
+          card.appendChild(U.el('span', '', rankText(c.rank)));
+          card.appendChild(U.el('span', 'suit', c.suit));
+          if (selected.has(c.id)) card.classList.add('selected');
+          card.onclick = () => {
+            if (!ctx.canAct() || state.phase !== 'play') return;
+            if (selected.has(c.id)) selected.delete(c.id); else selected.add(c.id);
+            update(state);
+          };
+          handEl.appendChild(card);
+        });
+      }
 
       actions.innerHTML = '';
       const can = ctx.canAct();
