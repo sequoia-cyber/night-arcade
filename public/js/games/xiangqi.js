@@ -248,11 +248,20 @@
     const boardEl = U.el('div', 'xiangqi-board');
     root.appendChild(boardEl);
     const cells = [];
+    const marks = []; // reusable child nodes: never re-created on update
     for (let i = 0; i < 90; i++) {
       const c = U.el('div', 'xq-cell');
       if (rowOf(i) === 4 || rowOf(i) === 5) c.classList.add('river');
       if (inPalace(1, rowOf(i), colOf(i)) || inPalace(0, rowOf(i), colOf(i))) c.classList.add('palace');
       c.dataset.i = i;
+      const piece = U.el('div', 'xq-piece');
+      const dot = U.el('div', 'xq-dot');
+      const cap = U.el('div', 'xq-capture');
+      piece.style.display = 'none';
+      dot.style.display = 'none';
+      cap.style.display = 'none';
+      c.appendChild(piece); c.appendChild(dot); c.appendChild(cap);
+      marks.push({ piece, dot, cap });
       cells.push(c);
       boardEl.appendChild(c);
     }
@@ -292,15 +301,26 @@
       if (inCheck && !prevCheck && App.sound) App.sound.play('check');
       prevCheck = inCheck;
       cells.forEach((c, i) => {
-        c.innerHTML = '';
         const p = state.board[i];
+        const m = marks[i];
+        const isTarget = selected !== null && targets.indexOf(i) >= 0;
+        const key = p
+          ? 'P' + p.side + p.type + (selected === i ? 's' : '') + (inCheck && p.side === state.turn && p.type === 'K' ? 'c' : '')
+          : (isTarget ? 'T' : '');
+        if (m.key === key) return; // unchanged: skip DOM work
+        m.key = key;
+        m.piece.style.display = 'none';
+        m.dot.style.display = 'none';
+        m.cap.style.display = 'none';
+        m.piece.className = 'xq-piece';
         if (p) {
-          const piece = U.el('div', 'xq-piece' + (p.side === 1 ? ' black' : ''), LABELS[p.side][p.type]);
-          if (selected === i) piece.classList.add('selected');
-          if (inCheck && p.side === state.turn && p.type === 'K') piece.classList.add('in-check');
-          c.appendChild(piece);
-        } else if (selected !== null && targets.includes(i)) {
-          c.appendChild(U.el('div', state.board[i] ? 'xq-capture' : 'xq-dot'));
+          m.piece.textContent = LABELS[p.side][p.type];
+          if (p.side === 1) m.piece.classList.add('black');
+          if (selected === i) m.piece.classList.add('selected');
+          if (inCheck && p.side === state.turn && p.type === 'K') m.piece.classList.add('in-check');
+          m.piece.style.display = '';
+        } else if (isTarget) {
+          (p ? m.cap : m.dot).style.display = '';
         }
       });
       ctx.status(state.winner !== null ? '对局结束' :
