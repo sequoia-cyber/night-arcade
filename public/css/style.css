@@ -46,37 +46,27 @@ button { cursor: pointer; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 8px; }
 
-/* ambient background */
+/* ambient background — quiet, low-contrast single-hue wash */
 .ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .ambient::before {
   content: ''; position: absolute; inset: 0;
   background:
-    radial-gradient(900px 600px at 12% -10%, rgba(155,123,255,.14), transparent 65%),
-    radial-gradient(800px 700px at 92% 8%, rgba(201,244,100,.08), transparent 60%),
-    linear-gradient(180deg, #08090d 0%, #07080b 60%, #050609 100%);
+    radial-gradient(1100px 760px at 16% 2%, rgba(138, 128, 168, .10), transparent 72%),
+    radial-gradient(960px 720px at 88% 92%, rgba(124, 134, 156, .055), transparent 74%),
+    linear-gradient(180deg, #0c0d13 0%, #08090d 52%, #06070a 100%);
 }
-/* Pre-softened radial gradients instead of live blur(): the gradient is
-   rasterized once, and only transform is animated (GPU composite layer). */
+/* Static, wide radial washes: rasterized once, no blur filter, no animation. */
 .orb {
-  position: absolute; display: block; border-radius: 50%;
-  will-change: transform; contain: paint;
+  position: absolute; display: block; border-radius: 50%; contain: paint;
 }
-.orb-a { width: 620px; height: 620px; left: -180px; top: -2%;
-  background: radial-gradient(circle, rgba(109,75,255,.30) 0%, rgba(109,75,255,.12) 38%, transparent 70%); }
-.orb-b { width: 560px; height: 560px; right: -150px; top: 14%;
-  background: radial-gradient(circle, rgba(166,232,60,.16) 0%, rgba(166,232,60,.06) 40%, transparent 70%); }
-.orb-c { width: 700px; height: 700px; left: 30%; bottom: -380px;
-  background: radial-gradient(circle, rgba(255,92,114,.13) 0%, rgba(255,92,114,.05) 40%, transparent 70%); }
-@media (prefers-reduced-motion: no-preference) {
-  .orb-a { animation: drift-a 34s var(--ease) infinite alternate; }
-  .orb-b { animation: drift-b 42s var(--ease) infinite alternate; }
-  .orb-c { animation: drift-c 48s var(--ease) infinite alternate; }
-}
-@keyframes drift-a { to { transform: translate3d(120px, 80px, 0) scale(1.1); } }
-@keyframes drift-b { to { transform: translate3d(-100px, 120px, 0) scale(.9); } }
-@keyframes drift-c { to { transform: translate3d(80px, -90px, 0) scale(1.12); } }
+.orb-a { width: 980px; height: 980px; left: -340px; top: -12%;
+  background: radial-gradient(closest-side, rgba(138, 128, 168, .10), rgba(138, 128, 168, .035) 55%, transparent 100%); }
+.orb-b { width: 900px; height: 900px; right: -320px; top: 10%;
+  background: radial-gradient(closest-side, rgba(132, 142, 164, .05), rgba(132, 142, 164, .015) 55%, transparent 100%); }
+.orb-c { width: 1040px; height: 1040px; left: 22%; bottom: -560px;
+  background: radial-gradient(closest-side, rgba(146, 134, 148, .045), rgba(146, 134, 148, .012) 55%, transparent 100%); }
 .grain {
-  position: absolute; inset: -50%; opacity: .055; mix-blend-mode: overlay;
+  position: absolute; inset: -50%; opacity: .02; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
